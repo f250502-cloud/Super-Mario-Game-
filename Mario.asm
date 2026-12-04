@@ -962,11 +962,14 @@ UpdatePlayer:
     je   near .jmark            ; can only jump from ground
     mov  word [plr_vy], LEAP_IMPULSE
     mov  byte [plr_grounded], 0
+    mov  byte [plr_in_leap], 1  ; upward speed comes from a real jump
 .jmark:
     mov  byte [leap_btn_held], 1
     jmp  .gravity
 .nojump:
     mov  byte [leap_btn_held], 0
+    cmp  byte [plr_in_leap], 0
+    je   near .gravity          ; not a real jump (stomp bounce) -> don't cut it
     mov  ax, [plr_vy]
     test ax, ax
     jns  near .gravity          ; already falling
@@ -1764,6 +1767,7 @@ HeroVsEnemy:
 
 .stomp:
     mov  word [plr_vy], BOUNCE_LOW_VY
+    mov  byte [plr_in_leap], 0  ; stomp bounce is not a jump -> no short-hop cut
     push word KEY_LEAP_CODE
     call IsKeyDown
     test al, al
@@ -3370,6 +3374,7 @@ plr_vitality        db 1
 plr_mercy_cnt       dw 0
 combo_hits          db 0
 leap_btn_held       db 0
+plr_in_leap         db 0                ; 1 = current upward speed came from a real jump
 plr_is_dead         db 0
 goal_reached        db 0
 goal_hit_row        db 0
@@ -3645,3 +3650,4 @@ gfx_powerup:
     db "0000000000000000"
     db "0000000000000000"
     db "0000000000000000"
+
